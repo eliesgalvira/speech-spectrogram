@@ -115,6 +115,5 @@ pnpm preview
 
 ## Notes
 
-- The repository currently includes both `pnpm-lock.yaml` and `bun.lock`. The examples above use `pnpm`; keep one package-manager workflow consistent when changing dependencies.
 - `API_OBSERVATIONS.md` records implementation notes and feedback from using `pragma-dsp` in this app.
 - The spectral editor is deliberately simple: it applies one complex multiplication and optional conjugation to the whole spectrum, not per-bin drawing or filtering.

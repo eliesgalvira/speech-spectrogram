@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type * as React from "react";
 import {
   Mic,
@@ -22,11 +22,8 @@ import { cn } from "../../lib/utils";
 import type { AudioSamples } from "../audio";
 import { SpectrogramCanvas, WaveformCanvas } from "../signal-views";
 import { formatSpectralEditLabel } from "../speech-analysis";
+import { AudioPlayerPanel } from "./AudioPlayerPanel";
 import { useSpeechWorkbench } from "./useSpeechWorkbench";
-
-const AudioPlayerPanel = lazy(() =>
-  import("./AudioPlayerPanel").then((module) => ({ default: module.AudioPlayerPanel })),
-);
 
 function InlineSpinner({
   className,
@@ -769,15 +766,7 @@ export function SpeechWorkbench() {
                         <Skeleton className="h-9 w-full" />
                       </div>
                     ) : audioSrc ? (
-                      <Suspense
-                        fallback={
-                          <div className="flex h-[40px] items-center">
-                            <Skeleton className="h-9 w-full" />
-                          </div>
-                        }
-                      >
-                        <AudioPlayerPanel audioSrc={audioSrc} />
-                      </Suspense>
+                      <AudioPlayerPanel audioSrc={audioSrc} />
                     ) : (
                       <div className="flex min-h-20 items-center justify-center text-center">
                         <div className="space-y-1">
