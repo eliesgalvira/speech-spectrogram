@@ -255,6 +255,7 @@ export class AudioInput extends Context.Service<
       let finalized = false;
       let stopPromise: Promise<AudioSamples> | undefined;
       let sessionPeak = 0;
+      let lastAudioSample = -Infinity;
 
       const finalize = async () => {
         if (finalized) {
@@ -275,8 +276,11 @@ export class AudioInput extends Context.Service<
         }
 
         analyser.getFloatTimeDomainData(scratch);
-        rollingBuffer.append(scratch);
-        sessionPeak = Math.max(sessionPeak, peakAmplitude(scratch));
+        const audioSample = Math.round(audioContext.currentTime * audioContext.sampleRate);
+        const fresh = scratch.subarray(Math.max(0, scratch.length - (audioSample - lastAudioSample)));
+        lastAudioSample = audioSample;
+        rollingBuffer.append(fresh);
+        sessionPeak = Math.max(sessionPeak, peakAmplitude(fresh));
 
         const now = performance.now();
         if (now - lastPreviewAt >= options.previewIntervalMs) {
