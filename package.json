@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc --build --noEmit",
     "lint": "eslint .",
+    "test": "node --test tests/*.test.ts",
     "preview": "vite preview",
     "prepare": "effect-language-service patch"
   },
