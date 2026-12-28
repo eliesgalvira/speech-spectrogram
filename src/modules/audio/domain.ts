@@ -41,7 +41,10 @@ export type AudioCaptureOptions = {
   readonly onFrame: (frame: AudioPreviewFrame) => void;
 };
 
+export type RecordingEndReason = "stopped" | "cancelled" | "unexpected";
+
 export type RecordingSession = {
   readonly stop: Effect.Effect<AudioSamples, AudioIoError>;
   readonly cancel: Effect.Effect<void, AudioIoError>;
+  readonly ended: Effect.Effect<RecordingEndReason>;
 };

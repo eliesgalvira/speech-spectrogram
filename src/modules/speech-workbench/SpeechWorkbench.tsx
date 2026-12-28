@@ -23,6 +23,7 @@ import type { AudioSamples } from "../audio";
 import { SpectrogramCanvas, WaveformCanvas } from "../signal-views";
 import { formatSpectralEditLabel } from "../speech-analysis";
 import { AudioPlayerPanel } from "./AudioPlayerPanel";
+import type { RecordingStopNotice } from "./model";
 import { useSpeechWorkbench } from "./useSpeechWorkbench";
 
 function InlineSpinner({
@@ -176,30 +177,41 @@ function PermissionPrompt() {
   );
 }
 
-function AutoStopNotice({
-  open,
+function StopNotice({
+  reason,
+  analyzing,
   onClose,
 }: {
-  readonly open: boolean;
+  readonly reason: RecordingStopNotice | null;
+  readonly analyzing: boolean;
   readonly onClose: () => void;
 }) {
-  if (!open) {
+  if (!reason) {
     return null;
   }
+
+  const isTimeLimit = reason === "time-limit";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
       <div className="w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-950 p-6 shadow-lg">
         <div className="space-y-2">
           <p className="text-base font-medium text-zinc-100">
-            Recording stopped automatically
+            {isTimeLimit
+              ? "Recording stopped automatically"
+              : "Recording stopped early"}
           </p>
           <p className="text-sm text-zinc-400">
-            The recording reached the 60 second limit and was stopped automatically.
+            {isTimeLimit
+              ? "The recording reached the 60 second limit and was stopped automatically."
+              : "The audio input ended before you stopped recording."}
           </p>
           <p className="text-sm text-zinc-500">
-            Processing has already started, so you can review the result as soon as it
-            finishes.
+            {isTimeLimit
+              ? "Processing has already started, so you can review the result as soon as it finishes."
+              : analyzing
+                ? "Processing any audio captured up to that point."
+                : "Audio captured up to that point was kept for analysis."}
           </p>
         </div>
         <div className="mt-5 flex justify-end">
@@ -278,7 +290,7 @@ export function SpeechWorkbench() {
     stopRecording,
     reset,
     setSelectedEdit,
-    dismissAutoStopNotice,
+    dismissStopNotice,
   } = useSpeechWorkbench();
   const [showOriginalReference, setShowOriginalReference] = useState(false);
   const [showFormants, setShowFormants] = useState(true);
@@ -392,9 +404,10 @@ export function SpeechWorkbench() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       {waitingForPermission && <PermissionPrompt />}
-      <AutoStopNotice
-        open={state.autoStopNoticeOpen}
-        onClose={dismissAutoStopNotice}
+      <StopNotice
+        reason={state.stopNotice}
+        analyzing={state.phase === "analyzing"}
+        onClose={dismissStopNotice}
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-6">
